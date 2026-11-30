@@ -171,9 +171,21 @@ bootstrap_main() (
   done
 
   # iTerm2 profile (Tokyo Night Storm/Day, same font and keys as Ghostty),
-  # loaded as a Dynamic Profile when iTerm2 is installed
+  # loaded as a Dynamic Profile when iTerm2 is installed. The profile is a
+  # copy, not a link: iTerm2 needs the absolute path of the launcher.
   if [[ "$OSTYPE" == darwin* ]] && [ -d /Applications/iTerm.app ]; then
-    link "$repo/iterm2/dotfiles.json" "$HOME/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json" || failed=1
+    iterm_dest="$HOME/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json"
+    iterm_new="$(sed "s|__HOME__|$HOME|g" "$repo/iterm2/dotfiles.json")"
+    if [ "$iterm_new" != "$(cat "$iterm_dest" 2>/dev/null)" ] || [ -L "$iterm_dest" ]; then
+      if [ -L "$iterm_dest" ] && [ "$(readlink "$iterm_dest")" = "$repo/iterm2/dotfiles.json" ]; then
+        rm "$iterm_dest" || failed=1
+      elif [ -e "$iterm_dest" ] || [ -L "$iterm_dest" ]; then
+        back_up "$iterm_dest" || failed=1
+      fi
+      mkdir -p "$(dirname "$iterm_dest")" &&
+        printf '%s\n' "$iterm_new" >"$iterm_dest" &&
+        echo "installed $iterm_dest" || failed=1
+    fi
   fi
 
   # Older Vim releases don't read ~/.config/vim/vimrc.

@@ -30,14 +30,10 @@ THEME_DIRS = [
 ]
 
 # Profile settings other than colors: match Ghostty's font and keys.
-# Same fallback as config/ghostty/config.ghostty: use the launcher if bootstrap
-# linked it, else plain bash. iTerm2 splits this string itself and understands
-# only double quotes (not single quotes) and does no variable expansion, so
-# the script uses ~ and sh expands it.
-LAUNCH_COMMAND = (
-    '/bin/sh -c "[ -x ~/.local/bin/dotfiles-bash ] && '
-    'exec ~/.local/bin/dotfiles-bash; exec bash --login"'
-)
+# iTerm2 splits this string itself and expands nothing, so quoting or ~ is
+# unreliable. bootstrap.sh replaces __HOME__ with your home directory when it
+# installs the profile; bootstrap links the launcher first.
+LAUNCH_COMMAND = "__HOME__/.local/bin/dotfiles-bash"
 
 PROFILE = {
     "Name": "Dotfiles",
