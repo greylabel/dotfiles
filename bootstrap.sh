@@ -150,8 +150,6 @@ bootstrap_main() (
     link "$repo/$f" "$HOME/$f" || failed=1
   done
 
-  link "$repo/bin/dotfiles-bash" "$HOME/.local/bin/dotfiles-bash" || failed=1
-
   for tool_dir in config/*/; do
     tool="$(basename "$tool_dir")"
     if [[ " ${FILE_LINK_TOOLS[*]} " == *" $tool "* ]]; then
@@ -171,23 +169,9 @@ bootstrap_main() (
   done
 
   # iTerm2 profile (Tokyo Night Storm/Day, same font and keys as Ghostty),
-  # loaded as a Dynamic Profile when iTerm2 is installed. The profile is a
-  # copy, not a link: iTerm2 needs the absolute path of the launcher.
+  # loaded as a Dynamic Profile when iTerm2 is installed
   if [[ "$OSTYPE" == darwin* ]] && [ -d /Applications/iTerm.app ]; then
-    iterm_dest="$HOME/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json"
-    # Plain parameter expansion: a HOME containing | or & would break sed.
-    iterm_new="$(cat "$repo/iterm2/dotfiles.json")"
-    iterm_new="${iterm_new%%__HOME__*}$HOME${iterm_new#*__HOME__}"
-    if [ "$iterm_new" != "$(cat "$iterm_dest" 2>/dev/null)" ] || [ -L "$iterm_dest" ]; then
-      if [ -L "$iterm_dest" ] && [ "$(readlink "$iterm_dest")" = "$repo/iterm2/dotfiles.json" ]; then
-        rm "$iterm_dest" || failed=1
-      elif [ -e "$iterm_dest" ] || [ -L "$iterm_dest" ]; then
-        back_up "$iterm_dest" || failed=1
-      fi
-      mkdir -p "$(dirname "$iterm_dest")" &&
-        printf '%s\n' "$iterm_new" >"$iterm_dest" &&
-        echo "installed $iterm_dest" || failed=1
-    fi
+    link "$repo/iterm2/dotfiles.json" "$HOME/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json" || failed=1
   fi
 
   # Older Vim releases don't read ~/.config/vim/vimrc.
@@ -212,6 +196,16 @@ bootstrap_main() (
 
   prune "$HOME" 1
   prune "$config_home" 3
+
+  # These files only run in Bash. Terminals start your login shell, so say so
+  # when it is something else (macOS defaults to zsh).
+  case "$(basename "${SHELL:-}")" in
+  bash) ;;
+  *)
+    echo "note: your login shell is ${SHELL:-unknown}, which does not load these files." >&2
+    echo "      See 'Bash as your login shell' in README.md." >&2
+    ;;
+  esac
 
   if [ "$failed" -ne 0 ]; then
     echo "bootstrap finished with errors" >&2

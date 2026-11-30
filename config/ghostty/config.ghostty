@@ -1,11 +1,5 @@
 # https://ghostty.org/docs/config/reference
 
-# Prefer Homebrew Bash; fall back to the system Bash. If bootstrap hasn't
-# linked the launcher yet, start plain bash so the terminal still opens.
-# Ghostty can't see through the wrapper, so .bash_profile loads its shell
-# integration itself.
-command = /bin/sh -c '[ -x "$HOME/.local/bin/dotfiles-bash" ] && exec "$HOME/.local/bin/dotfiles-bash"; exec bash --login'
-
 # Follows macOS appearance; tmux, herdr and Neovim follow along
 theme = "dark:TokyoNight Storm,light:TokyoNight Day"
 

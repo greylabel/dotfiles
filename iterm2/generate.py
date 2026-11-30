@@ -30,16 +30,9 @@ THEME_DIRS = [
 ]
 
 # Profile settings other than colors: match Ghostty's font and keys.
-# iTerm2 splits this string itself and expands nothing, so quoting or ~ is
-# unreliable. bootstrap.sh replaces __HOME__ with your home directory when it
-# installs the profile; bootstrap links the launcher first.
-LAUNCH_COMMAND = "__HOME__/.local/bin/dotfiles-bash"
-
 PROFILE = {
     "Name": "Dotfiles",
     "Guid": "7d1f3c2e-5b8a-4e6f-9c0d-2a1b3c4d5e6f",
-    "Custom Command": "Yes",
-    "Command": LAUNCH_COMMAND,
     "Normal Font": "FiraCode-Regular 12",
     "Use Non-ASCII Font": True,
     "Non Ascii Font": "SymbolsNFM 12",  # Nerd Font icons (font-symbols-only-nerd-font)

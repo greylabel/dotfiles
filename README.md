@@ -1,6 +1,6 @@
 # Dotfiles
 
-These dotfiles configure Bash, terminals, editors and Git on macOS. They also work on Linux with small changes. They do not configure zsh: on a fresh macOS install, the default zsh shell will not load the Bash settings. Run `bash --login` in that terminal, choose a terminal profile that launches Bash, or follow [Bash from Homebrew](#bash-from-homebrew) to make Bash your login shell.
+These dotfiles configure Bash, terminals, editors and Git on macOS. They also work on Linux with small changes. They do not configure zsh. On a fresh macOS install the default shell is zsh, which does not load the Bash settings, so make Bash your login shell: see [Bash as your login shell](#bash-as-your-login-shell).
 
 They are based on these sources, and others:
 
@@ -58,7 +58,7 @@ Also run the script after you add a file to the repository. To skip the question
 
 ### Layout
 
-The bootstrap script links each dotfile in the root of the repository into your home directory. Examples are `.bash_profile`, `.aliases`, `.inputrc` and `.editorconfig`. It also links `bin/dotfiles-bash` to `~/.local/bin/dotfiles-bash` for terminal profiles.
+The bootstrap script links each dotfile in the root of the repository into your home directory. Examples are `.bash_profile`, `.aliases`, `.inputrc` and `.editorconfig`.
 
 The script links each directory in `config/` into `~/.config/`:
 
@@ -112,7 +112,7 @@ brew install --cask font-fira-code font-symbols-only-nerd-font
 Also do these steps:
 
 - **Install Node.js with nvm.** Neovim uses Node.js for language servers and formatters. See [Neovim tools](#neovim-tools).
-- **Use Bash.** The terminal profiles use `~/.local/bin/dotfiles-bash`, which prefers Homebrew Bash and falls back to Bash on `PATH` or the system Bash. Bash 4 or later enables all shell conveniences; macOS's Bash 3.2 works without `autocd` and `globstar`. Other shells, including the default zsh on macOS, do not load these settings.
+- **Make Bash your login shell.** See [Bash as your login shell](#bash-as-your-login-shell). Bash 4 or later enables all shell conveniences; macOS's Bash 3.2 works without `autocd` and `globstar`. Other shells, including the default zsh on macOS, do not load these settings.
 
 These tools are optional. Some aliases and functions need them:
 
@@ -132,7 +132,7 @@ The minimum versions are:
 - Python 3.15. `ruff.toml` uses this version as its target.
 - bash 4. The bash 3.2 from macOS also works, but without the `autocd` and `globstar` options.
 
-On Linux, install the tools you want with your package manager; Homebrew is not required. For `make` and a C compiler, install `build-essential` or an equivalent package. For the `open` command, install `xdg-utils`. The shell profiles use Bash, falling back to `/bin/bash` when Homebrew Bash is unavailable. Linux distributions often supply a Neovim version that is older than 0.12. Use the [official Neovim release](https://github.com/neovim/neovim/releases) in its place. If `git-delta` is not installed, Git uses `less` to show its output.
+On Linux, install the tools you want with your package manager; Homebrew is not required. For `make` and a C compiler, install `build-essential` or an equivalent package. For the `open` command, install `xdg-utils`. Ubuntu and most other distributions already use Bash as the login shell. Linux distributions often supply a Neovim version that is older than 0.12. Use the [official Neovim release](https://github.com/neovim/neovim/releases) in its place. If `git-delta` is not installed, Git uses `less` to show its output.
 
 ### Neovim tools
 
@@ -246,7 +246,7 @@ The two terminals are different in these ways:
 
 The colors in both terminals come from [iTerm2-Color-Schemes](https://iterm2colorschemes.com/). Ghostty includes these color schemes as its themes. Select the theme only on the `theme =` line in the Ghostty configuration. After you change this line or update Ghostty, run `python3 iterm2/generate.py`. This script makes the iTerm2 profile again with the same palettes. The profile also uses the same font and line height as Ghostty.
 
-Ghostty, Ghosthub, the iTerm2 profile and tmux panes use `~/.local/bin/dotfiles-bash`, so they all get the same Bash. The launcher also sets `SHELL` to that Bash, so tools that read it (Neovim `:terminal`, `make`) do not fall back to zsh. The bootstrap script links this launcher from the repository. Until you run it, Ghostty and tmux start plain `bash --login` instead, and the iTerm2 profile is not installed. `.bash_profile` loads Ghostty's shell integration itself, because Ghostty cannot inject it through the launcher. It prefers the Bash under `HOMEBREW_PREFIX`, then standard Homebrew prefixes, then the first Bash on `PATH`, and finally `/bin/bash`. This selection does not depend on the terminal app's inherited `PATH` to find standard Homebrew installations. For a nonstandard Homebrew prefix that is not on `PATH`, set `HOMEBREW_PREFIX` in the terminal app's environment. Ghosthub reads the Ghostty config through `config/ghosthub/ghostty.conf`. To use these settings in a terminal that does not use one of these profiles, run `~/.local/bin/dotfiles-bash` or make Bash your login shell.
+The terminals start your login shell, so they all use the same Bash once you have [made Bash your login shell](#bash-as-your-login-shell). Ghosthub reads the Ghostty config through `config/ghosthub/ghostty.conf`.
 
 Ghosthub uses the Ghostty engine, and `config/ghosthub/ghostty.conf` includes the Ghostty configuration, so the theme, font and keys are the same. Ghosthub attaches to tmux and herdr sessions as an ordinary client, so their keys and settings stay the same too. Two differences:
 
@@ -531,9 +531,17 @@ To install Homebrew, use the official command:
 
 > **NOTE:** If a Homebrew command fails, you possibly must accept the Xcode license, or correct a different problem. To find the problem, run `brew doctor`.
 
-### Bash from Homebrew
+### Bash as your login shell
 
-The terminal profiles prefer Bash from `HOMEBREW_PREFIX` or a standard Homebrew prefix, then fall back to Bash on `PATH` or `/bin/bash`. To use Homebrew Bash in other terminals as well, set it as your login shell:
+Terminals, tmux, herdr and Neovim all start your login shell, and the dotfiles only work in Bash. macOS uses zsh by default, so change it once. This is the only shell setting these dotfiles need.
+
+**Without Homebrew (Bash 3.2).** macOS Bash is already in the list of permitted shells, so this needs no `sudo`. It works, without `autocd` and `globstar`:
+
+```bash
+chsh -s /bin/bash
+```
+
+**With Homebrew Bash (recommended).** Bash 4 or later has all the shell conveniences:
 
 1. Get the location of Homebrew:
 

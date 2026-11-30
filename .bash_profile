@@ -80,13 +80,6 @@ if [ "${TERM_PROGRAM:-}" = "iTerm.app" ] && [ -e "${HOME}/.iterm2_shell_integrat
   source "${HOME}/.iterm2_shell_integration.bash"
 fi
 
-# Ghostty shell integration, only directly inside Ghostty (the terminal profile
-# starts Bash through a launcher, so Ghostty can't inject it; tmux and herdr
-# set their own TERM_PROGRAM)
-if [[ $- == *i* ]] && [ "${TERM_PROGRAM:-}" = "ghostty" ] && [ -r "${GHOSTTY_RESOURCES_DIR:-}/shell-integration/bash/ghostty.bash" ]; then
-  source "$GHOSTTY_RESOURCES_DIR/shell-integration/bash/ghostty.bash"
-fi
-
 # Conveniences that prompt, page or change what a command does (rm -i,
 # mkdir -p, diff -> git diff, man in Neovim, glob options) are only for
 # people. Agent shells get plain commands so they don't hang or misread
