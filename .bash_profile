@@ -10,10 +10,12 @@ path_prepend() {
   PATH="$1:${PATH%:}"
 }
 
-path_prepend "/opt/homebrew/bin"
-path_prepend "/opt/homebrew/sbin"
-path_prepend "/usr/local/bin"
-path_prepend "/usr/local/sbin"
+# Homebrew (Apple Silicon), Intel/manual installs and Linuxbrew, when present
+for dir in /home/linuxbrew/.linuxbrew /opt/homebrew /usr/local; do
+  [ -d "$dir/bin" ] && path_prepend "$dir/bin"
+  [ -d "$dir/sbin" ] && path_prepend "$dir/sbin"
+done
+unset dir
 
 # Homebrew prefix, computed once (each `brew --prefix` call costs ~40-80ms)
 HOMEBREW_PREFIX="${HOMEBREW_PREFIX:-$(brew --prefix 2>/dev/null)}"
@@ -76,6 +78,13 @@ export PATH
 # end up in Ghostty, herdr and agent output)
 if [ "${TERM_PROGRAM:-}" = "iTerm.app" ] && [ -e "${HOME}/.iterm2_shell_integration.bash" ]; then
   source "${HOME}/.iterm2_shell_integration.bash"
+fi
+
+# Ghostty shell integration, only directly inside Ghostty (the terminal profile
+# starts Bash through a launcher, so Ghostty can't inject it; tmux and herdr
+# set their own TERM_PROGRAM)
+if [[ $- == *i* ]] && [ "${TERM_PROGRAM:-}" = "ghostty" ] && [ -r "${GHOSTTY_RESOURCES_DIR:-}/shell-integration/bash/ghostty.bash" ]; then
+  source "$GHOSTTY_RESOURCES_DIR/shell-integration/bash/ghostty.bash"
 fi
 
 # Conveniences that prompt, page or change what a command does (rm -i,

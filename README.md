@@ -67,7 +67,7 @@ The script links each directory in `config/` into `~/.config/`:
 | `config/ghostty` | [Ghostty](https://ghostty.org/docs/config/reference) terminal | |
 | `config/ghosthub` | [Ghosthub](https://ghosthub.ai/docs/) session browser for tmux and herdr | The script links only `ghostty.conf`, because Ghosthub keeps runtime files in the same directory. The file includes the Ghostty configuration. |
 | `config/herdr` | [herdr](https://herdr.dev/docs/configuration/) agent workspace | The script links only `config.toml`, because herdr keeps runtime files in the same directory. |
-| `config/tmux` | tmux | This configuration needs tmux 3.2 or later. The Tokyo Night colors need tmux 3.6 or later; older versions use the default tmux colors. |
+| `config/tmux` | tmux | tmux 3.1 and later read `~/.config/tmux/tmux.conf`. The Tokyo Night colors need tmux 3.6 or later; older versions use the default tmux colors. |
 | `config/nvim` | Neovim | Uses lazy.nvim, Mason and nvim-treesitter. |
 | `config/vim` | Vim | Vim 9.1 and later read `~/.config/vim/vimrc`. Older versions get a compatibility link at `~/.vim/vimrc`. |
 | `config/git` | Git | Shared settings and the global ignore file. The script also makes `~/.gitconfig` as a separate file outside the repository. `git config --global` writes to that file, not to this public repository. |
@@ -127,7 +127,7 @@ The minimum versions are:
 
 - Neovim 0.12
 - Vim 9.1
-- tmux 3.2. The Tokyo Night colors need tmux 3.6.
+- tmux 3.1. The Tokyo Night colors need tmux 3.6.
 - Git 2.37
 - Python 3.15. `ruff.toml` uses this version as its target.
 - bash 4. The bash 3.2 from macOS also works, but without the `autocd` and `globstar` options.
@@ -246,7 +246,7 @@ The two terminals are different in these ways:
 
 The colors in both terminals come from [iTerm2-Color-Schemes](https://iterm2colorschemes.com/). Ghostty includes these color schemes as its themes. Select the theme only on the `theme =` line in the Ghostty configuration. After you change this line or update Ghostty, run `python3 iterm2/generate.py`. This script makes the iTerm2 profile again with the same palettes. The profile also uses the same font and line height as Ghostty.
 
-Ghostty, Ghosthub and the iTerm2 profile use `~/.local/bin/dotfiles-bash`. The bootstrap script links this launcher from the repository. It prefers the Bash under `HOMEBREW_PREFIX`, then standard Homebrew prefixes, then the first Bash on `PATH`, and finally `/bin/bash`. This selection does not depend on the terminal app's inherited `PATH` to find standard Homebrew installations. For a nonstandard Homebrew prefix that is not on `PATH`, set `HOMEBREW_PREFIX` in the terminal app's environment. Ghosthub reads the Ghostty config through `config/ghosthub/ghostty.conf`. To use these settings in a terminal that does not use one of these profiles, run `~/.local/bin/dotfiles-bash` or make Bash your login shell.
+Ghostty, Ghosthub, the iTerm2 profile and tmux panes use `~/.local/bin/dotfiles-bash`, so they all get the same Bash. The bootstrap script links this launcher from the repository. Until you run it, these start plain `bash --login` instead. `.bash_profile` loads Ghostty's shell integration itself, because Ghostty cannot inject it through the launcher. It prefers the Bash under `HOMEBREW_PREFIX`, then standard Homebrew prefixes, then the first Bash on `PATH`, and finally `/bin/bash`. This selection does not depend on the terminal app's inherited `PATH` to find standard Homebrew installations. For a nonstandard Homebrew prefix that is not on `PATH`, set `HOMEBREW_PREFIX` in the terminal app's environment. Ghosthub reads the Ghostty config through `config/ghosthub/ghostty.conf`. To use these settings in a terminal that does not use one of these profiles, run `~/.local/bin/dotfiles-bash` or make Bash your login shell.
 
 Ghosthub uses the Ghostty engine, and `config/ghosthub/ghostty.conf` includes the Ghostty configuration, so the theme, font and keys are the same. Ghosthub attaches to tmux and herdr sessions as an ordinary client, so their keys and settings stay the same too. Two differences:
 
