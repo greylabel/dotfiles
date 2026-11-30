@@ -33,6 +33,9 @@ THEME_DIRS = [
 PROFILE = {
     "Name": "Dotfiles",
     "Guid": "7d1f3c2e-5b8a-4e6f-9c0d-2a1b3c4d5e6f",
+    # Use the login shell. Stated explicitly: iTerm2 keeps keys from an earlier
+    # version of a dynamic profile, so an old custom command would linger.
+    "Custom Command": "No",
     "Normal Font": "FiraCode-Regular 12",
     "Use Non-ASCII Font": True,
     "Non Ascii Font": "SymbolsNFM 12",  # Nerd Font icons (font-symbols-only-nerd-font)
