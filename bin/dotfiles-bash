@@ -1,26 +1,36 @@
 #!/bin/sh
+# Start a login Bash: Homebrew's if present, else the first on PATH, else the
+# system one. Used by the terminal profiles and tmux so they all agree.
+# SHELL is set to the chosen Bash, so tools that read it (Neovim :terminal,
+# make, git aliases) use it instead of the account's login shell (zsh on macOS).
 
-if [ -n "${HOMEBREW_PREFIX:-}" ] && [ -x "$HOMEBREW_PREFIX/bin/bash" ]; then
-  exec "$HOMEBREW_PREFIX/bin/bash" --login "$@"
-fi
-
-for bash_path in \
-  /opt/homebrew/bin/bash \
-  /home/linuxbrew/.linuxbrew/bin/bash \
-  /usr/local/bin/bash
-do
-  if [ -x "$bash_path" ]; then
-    exec "$bash_path" --login "$@"
+pick_bash() {
+  if [ -n "${HOMEBREW_PREFIX:-}" ] && [ -x "$HOMEBREW_PREFIX/bin/bash" ]; then
+    echo "$HOMEBREW_PREFIX/bin/bash"
+    return
   fi
-done
+  for candidate in \
+    /opt/homebrew/bin/bash \
+    /home/linuxbrew/.linuxbrew/bin/bash \
+    /usr/local/bin/bash; do
+    if [ -x "$candidate" ]; then
+      echo "$candidate"
+      return
+    fi
+  done
+  if command -v bash >/dev/null 2>&1; then
+    command -v bash
+    return
+  fi
+  [ -x /bin/bash ] && echo /bin/bash
+}
 
-if command -v bash >/dev/null 2>&1; then
-  exec "$(command -v bash)" --login "$@"
+bash_path="$(pick_bash)"
+if [ -z "$bash_path" ]; then
+  echo "dotfiles-bash: no Bash executable found" >&2
+  exit 127
 fi
 
-if [ -x /bin/bash ]; then
-  exec /bin/bash --login "$@"
-fi
-
-echo "dotfiles-bash: no Bash executable found" >&2
-exit 127
+SHELL="$bash_path"
+export SHELL
+exec "$bash_path" --login "$@"
