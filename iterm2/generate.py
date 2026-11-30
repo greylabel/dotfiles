@@ -31,10 +31,12 @@ THEME_DIRS = [
 
 # Profile settings other than colors: match Ghostty's font and keys.
 # Same fallback as config/ghostty/config.ghostty: use the launcher if bootstrap
-# linked it, else plain bash.
+# linked it, else plain bash. iTerm2 splits this string itself and understands
+# only double quotes (not single quotes) and does no variable expansion, so
+# the script uses ~ and sh expands it.
 LAUNCH_COMMAND = (
-    "/bin/sh -c '[ -x \"$HOME/.local/bin/dotfiles-bash\" ] && "
-    "exec \"$HOME/.local/bin/dotfiles-bash\"; exec bash --login'"
+    '/bin/sh -c "[ -x ~/.local/bin/dotfiles-bash ] && '
+    'exec ~/.local/bin/dotfiles-bash; exec bash --login"'
 )
 
 PROFILE = {
