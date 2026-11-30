@@ -16,8 +16,8 @@
 # * Private files (~/.extra, ~/.path, ~/.gitconfig.local) are set to 600.
 # * Dangling links that point into this repo are removed.
 #
-# Usage: ./bootstrap.sh [-f]   (or `source bootstrap.sh` to also reload
-# ~/.bash_profile in the current shell)
+# Usage: ./bootstrap.sh [-f]   (or source from Bash to reload ~/.bash_profile
+# in the current shell)
 
 # Runs in a subshell so cd, variables and helpers never leak into a shell
 # that sources this file.
@@ -150,6 +150,8 @@ bootstrap_main() (
     link "$repo/$f" "$HOME/$f" || failed=1
   done
 
+  link "$repo/bin/dotfiles-bash" "$HOME/.local/bin/dotfiles-bash" || failed=1
+
   for tool_dir in config/*/; do
     tool="$(basename "$tool_dir")"
     if [[ " ${FILE_LINK_TOOLS[*]} " == *" $tool "* ]]; then
@@ -174,9 +176,12 @@ bootstrap_main() (
     link "$repo/iterm2/dotfiles.json" "$HOME/Library/Application Support/iTerm2/DynamicProfiles/dotfiles.json" || failed=1
   fi
 
-  # Vim before 9.1.0327 (e.g. Ubuntu 24.04) doesn't read ~/.config/vim/vimrc
-  if [[ "$OSTYPE" != darwin* ]]; then
+  # Older Vim releases don't read ~/.config/vim/vimrc.
+  if ! command -v vim >/dev/null 2>&1 ||
+    ! vim -Nu NONE -n -es -c 'if has("patch-9.1.327") | qa! | else | cquit | endif' >/dev/null 2>&1; then
     link "$repo/config/vim/vimrc" "$HOME/.vim/vimrc" || failed=1
+  elif [ "$(readlink "$HOME/.vim/vimrc" 2>/dev/null)" = "$repo/config/vim/vimrc" ]; then
+    rm "$HOME/.vim/vimrc" && echo "removed obsolete Vim compatibility link $HOME/.vim/vimrc" || failed=1
   fi
 
   for f in "${PRIVATE_FILES[@]}"; do

@@ -29,7 +29,7 @@ fi
 # Directories any install script can write to (go install, pip/uv tools,
 # pnpm -g, your own scripts) go after the system directories, so nothing
 # dropped there can shadow ssh, git, sudo and the like.
-for dir in "$HOME/bin" "$HOME/.local/bin" "${GOPATH:-$HOME/go}/bin" "$PNPM_HOME"; do
+for dir in "$HOME/bin" "$HOME/.local/bin" "$HOME/.docker/bin" "${GOPATH:-$HOME/go}/bin" "$PNPM_HOME"; do
   case ":$PATH:" in
   *":$dir:"*) ;;
   *) PATH="$PATH:$dir" ;;

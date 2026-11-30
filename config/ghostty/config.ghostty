@@ -1,7 +1,7 @@
 # https://ghostty.org/docs/config/reference
 
-# Use Homebrew bash without changing the account's login shell.
-command = /opt/homebrew/bin/bash --login
+# Prefer Homebrew Bash; fall back to the system Bash.
+command = /bin/sh -c 'exec "$HOME/.local/bin/dotfiles-bash"'
 
 # Follows macOS appearance; tmux, herdr and Neovim follow along
 theme = "dark:TokyoNight Storm,light:TokyoNight Day"

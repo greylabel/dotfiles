@@ -1,0 +1,26 @@
+#!/bin/sh
+
+if [ -n "${HOMEBREW_PREFIX:-}" ] && [ -x "$HOMEBREW_PREFIX/bin/bash" ]; then
+  exec "$HOMEBREW_PREFIX/bin/bash" --login "$@"
+fi
+
+for bash_path in \
+  /opt/homebrew/bin/bash \
+  /home/linuxbrew/.linuxbrew/bin/bash \
+  /usr/local/bin/bash
+do
+  if [ -x "$bash_path" ]; then
+    exec "$bash_path" --login "$@"
+  fi
+done
+
+if command -v bash >/dev/null 2>&1; then
+  exec "$(command -v bash)" --login "$@"
+fi
+
+if [ -x /bin/bash ]; then
+  exec /bin/bash --login "$@"
+fi
+
+echo "dotfiles-bash: no Bash executable found" >&2
+exit 127

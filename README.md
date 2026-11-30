@@ -1,6 +1,6 @@
 # Dotfiles
 
-These dotfiles configure the shell, the terminals, the editors and Git on macOS. They also work on Linux with small changes.
+These dotfiles configure Bash, terminals, editors and Git on macOS. They also work on Linux with small changes. They do not configure zsh: on a fresh macOS install, the default zsh shell will not load the Bash settings. Run `bash --login` in that terminal, choose a terminal profile that launches Bash, or follow [Bash from Homebrew](#bash-from-homebrew) to make Bash your login shell.
 
 They are based on these sources, and others:
 
@@ -20,6 +20,8 @@ Use the playbook to set up a new Mac fully. Use the instructions in this file to
 ## Install from this repository
 
 The bootstrap script makes symbolic links from your home directory to the files in this repository. Because the files are links, a change in the repository has an immediate effect. When a tool changes one of its files, for example `lazy-lock.json`, the change goes into the repository.
+
+Run `./bootstrap.sh` from Bash or zsh. Only source the script from Bash; sourcing it from zsh is not supported.
 
 To install the dotfiles:
 
@@ -56,7 +58,7 @@ Also run the script after you add a file to the repository. To skip the question
 
 ### Layout
 
-The bootstrap script links each dotfile in the root of the repository into your home directory. Examples are `.bash_profile`, `.aliases`, `.inputrc` and `.editorconfig`.
+The bootstrap script links each dotfile in the root of the repository into your home directory. Examples are `.bash_profile`, `.aliases`, `.inputrc` and `.editorconfig`. It also links `bin/dotfiles-bash` to `~/.local/bin/dotfiles-bash` for terminal profiles.
 
 The script links each directory in `config/` into `~/.config/`:
 
@@ -65,9 +67,9 @@ The script links each directory in `config/` into `~/.config/`:
 | `config/ghostty` | [Ghostty](https://ghostty.org/docs/config/reference) terminal | |
 | `config/ghosthub` | [Ghosthub](https://ghosthub.ai/docs/) session browser for tmux and herdr | The script links only `ghostty.conf`, because Ghosthub keeps runtime files in the same directory. The file includes the Ghostty configuration. |
 | `config/herdr` | [herdr](https://herdr.dev/docs/configuration/) agent workspace | The script links only `config.toml`, because herdr keeps runtime files in the same directory. |
-| `config/tmux` | tmux | tmux 3.1 and later read `~/.config/tmux/tmux.conf`. The Tokyo Night colors need tmux 3.6 or later. Older versions use the default tmux colors. |
+| `config/tmux` | tmux | This configuration needs tmux 3.2 or later. The Tokyo Night colors need tmux 3.6 or later; older versions use the default tmux colors. |
 | `config/nvim` | Neovim | Uses lazy.nvim, Mason and nvim-treesitter. |
-| `config/vim` | Vim | Vim 9.1 and later read `~/.config/vim/vimrc`. |
+| `config/vim` | Vim | Vim 9.1 and later read `~/.config/vim/vimrc`. Older versions get a compatibility link at `~/.vim/vimrc`. |
 | `config/git` | Git | Shared settings and the global ignore file. The script also makes `~/.gitconfig` as a separate file outside the repository. `git config --global` writes to that file, not to this public repository. |
 | `config/curl`, `config/wget` | curl and wget | Research profiles. Use them only through the `rcurl` and `rwget` aliases. Plain `curl` and `wget` keep their default settings. |
 
@@ -77,7 +79,7 @@ Some tools do not read `~/.config`. These tools have a directory in the root of 
 
 ### Prerequisites
 
-Install Homebrew first. See [Homebrew](#homebrew).
+On macOS, install Homebrew first. See [Homebrew](#homebrew). Linux users can install the tools with their distribution's package manager.
 
 Install these tools on macOS:
 
@@ -110,7 +112,7 @@ brew install --cask font-fira-code font-symbols-only-nerd-font
 Also do these steps:
 
 - **Install Node.js with nvm.** Neovim uses Node.js for language servers and formatters. See [Neovim tools](#neovim-tools).
-- **Use Homebrew bash.** Ghostty, Ghosthub and the iTerm2 profile launch it directly. To use it in other terminals, see [Bash from Homebrew](#bash-from-homebrew). The bash 3.2 that macOS supplies does not have some options that these files use.
+- **Use Bash.** The terminal profiles use `~/.local/bin/dotfiles-bash`, which prefers Homebrew Bash and falls back to Bash on `PATH` or the system Bash. Bash 4 or later enables all shell conveniences; macOS's Bash 3.2 works without `autocd` and `globstar`. Other shells, including the default zsh on macOS, do not load these settings.
 
 These tools are optional. Some aliases and functions need them:
 
@@ -125,12 +127,12 @@ The minimum versions are:
 
 - Neovim 0.12
 - Vim 9.1
-- tmux 3.1. The Tokyo Night colors need tmux 3.6.
+- tmux 3.2. The Tokyo Night colors need tmux 3.6.
 - Git 2.37
 - Python 3.15. `ruff.toml` uses this version as its target.
 - bash 4. The bash 3.2 from macOS also works, but without the `autocd` and `globstar` options.
 
-On Linux, install the same tools with your package manager. For `make` and a C compiler, install `build-essential` or an equivalent package. For the `open` command, install `xdg-utils`. Linux distributions often supply a Neovim version that is older than 0.12. Use the [official Neovim release](https://github.com/neovim/neovim/releases) in its place. If `git-delta` is not installed, Git uses `less` to show its output.
+On Linux, install the tools you want with your package manager; Homebrew is not required. For `make` and a C compiler, install `build-essential` or an equivalent package. For the `open` command, install `xdg-utils`. The shell profiles use Bash, falling back to `/bin/bash` when Homebrew Bash is unavailable. Linux distributions often supply a Neovim version that is older than 0.12. Use the [official Neovim release](https://github.com/neovim/neovim/releases) in its place. If `git-delta` is not installed, Git uses `less` to show its output.
 
 ### Neovim tools
 
@@ -187,6 +189,7 @@ To check the setup, run `:checkhealth lazy mason` in Neovim. Mason also checks l
 | pnpm | Run `brew install pnpm`. Do not run `pnpm setup`. |
 | uv | Run `brew install uv`. If you use the install script, set `UV_NO_MODIFY_PATH=1`. |
 | rustup | Run `rustup-init --no-modify-path`. |
+| Docker Desktop | There is no arbitrary path field; choose the system or user CLI-tools location if the option is available. It is in **Settings > Advanced** in newer versions, and during installation in versions 4.88.0 and earlier. The default user location (`~/.docker/bin`) is already added to `PATH` by `.bash_profile`. See [Docker's Mac installation guide](https://docs.docker.com/desktop/setup/install/mac-install/). |
 
 Homebrew does not edit shell files. If an installer has no option to stop the changes, do these steps after you install:
 
@@ -243,7 +246,7 @@ The two terminals are different in these ways:
 
 The colors in both terminals come from [iTerm2-Color-Schemes](https://iterm2colorschemes.com/). Ghostty includes these color schemes as its themes. Select the theme only on the `theme =` line in the Ghostty configuration. After you change this line or update Ghostty, run `python3 iterm2/generate.py`. This script makes the iTerm2 profile again with the same palettes. The profile also uses the same font and line height as Ghostty.
 
-Ghostty and Ghosthub launch Homebrew bash directly, so you do not need to change your account's login shell. Ghosthub reads the Ghostty config through `config/ghosthub/ghostty.conf`. The iTerm2 profile also sets a custom command. These settings use `/opt/homebrew/bin/bash`; if Homebrew is installed elsewhere, change the path in `config/ghostty/config.ghostty` and `iterm2/generate.py`, then regenerate the profile with `python3 iterm2/generate.py`.
+Ghostty, Ghosthub and the iTerm2 profile use `~/.local/bin/dotfiles-bash`. The bootstrap script links this launcher from the repository. It prefers the Bash under `HOMEBREW_PREFIX`, then standard Homebrew prefixes, then the first Bash on `PATH`, and finally `/bin/bash`. This selection does not depend on the terminal app's inherited `PATH` to find standard Homebrew installations. For a nonstandard Homebrew prefix that is not on `PATH`, set `HOMEBREW_PREFIX` in the terminal app's environment. Ghosthub reads the Ghostty config through `config/ghosthub/ghostty.conf`. To use these settings in a terminal that does not use one of these profiles, run `~/.local/bin/dotfiles-bash` or make Bash your login shell.
 
 Ghosthub uses the Ghostty engine, and `config/ghosthub/ghostty.conf` includes the Ghostty configuration, so the theme, font and keys are the same. Ghosthub attaches to tmux and herdr sessions as an ordinary client, so their keys and settings stay the same too. Two differences:
 
@@ -416,7 +419,7 @@ Make a `~/.gitconfig.local` file for your name, your email address and your sign
    touch ~/.ssh/config && chmod 600 ~/.ssh/config
    ```
 
-2. Add these lines to `~/.ssh/config`. They load keys into the ssh-agent automatically, and they keep passphrases in the macOS keychain.
+2. Add these lines to `~/.ssh/config`. `AddKeysToAgent` is supported on macOS and Linux. `UseKeychain` is macOS-specific; keep the `IgnoreUnknown` line so Linux OpenSSH ignores it.
 
    ```text
    IgnoreUnknown AddKeysToAgent,UseKeychain
@@ -435,10 +438,16 @@ Make a `~/.gitconfig.local` file for your name, your email address and your sign
    eval "$(ssh-agent -s)"
    ```
 
-2. Add your key, and keep its passphrase in the macOS keychain:
+2. On macOS, add your key and keep its passphrase in the keychain:
 
    ```bash
    ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+   ```
+
+   On Linux, use the standard `ssh-add` command:
+
+   ```bash
+   ssh-add ~/.ssh/id_ed25519
    ```
 
 #### Allowed signers
@@ -500,9 +509,9 @@ mkdir ~/Projects && chmod u+rwx,go-rwx ~/Projects
 mkdir ~/Sites && chmod u+rwx,go-rwx ~/Sites
 ```
 
-### ACLs for Projects and Sites
+### ACLs for Projects and Sites (macOS only)
 
-These access control lists (ACLs) prevent the deletion of the `Projects` and `Sites` directories. They do not prevent the deletion of the files in the directories.
+These macOS access control lists prevent the deletion of the `Projects` and `Sites` directories. They do not prevent the deletion of the files in the directories. Linux users can skip this optional section.
 
 ```bash
 chmod +a "group:everyone deny delete" ~/Projects
@@ -524,7 +533,7 @@ To install Homebrew, use the official command:
 
 ### Bash from Homebrew
 
-The terminal configurations launch Homebrew bash without changing your account's login shell. To use Homebrew bash in other terminals as well, set it as your login shell:
+The terminal profiles prefer Bash from `HOMEBREW_PREFIX` or a standard Homebrew prefix, then fall back to Bash on `PATH` or `/bin/bash`. To use Homebrew Bash in other terminals as well, set it as your login shell:
 
 1. Get the location of Homebrew:
 
