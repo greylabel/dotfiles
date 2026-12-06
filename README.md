@@ -106,6 +106,9 @@ brew install --cask ghostty iterm2
 brew install kenn-io/tap/ghosthub
 
 # Fonts
+# Install OpenMono Nerd separately; it is the primary terminal font.
+# Fira Code is the first fallback; Symbols Nerd Font Mono preserves Nerd icons
+# if OpenMono Nerd is unavailable.
 brew install --cask font-fira-code font-symbols-only-nerd-font
 ```
 
@@ -231,7 +234,7 @@ You can use any combination of these tools: Ghostty or iTerm2, herdr or tmux, an
 - **Colors.** All the tools use true color. Each terminal sets its own `TERM` value: `xterm-ghostty`, `xterm-256color` or `tmux-256color`. Only the Ghosthub file sets `TERM`, to its own default, `xterm-256color`.
 - **Light and dark mode.** The terminal changes its palette when macOS changes its appearance. tmux and Neovim get the background color from the terminal. herdr gets the setting from macOS directly.
 - **Clipboard.** The tools use OSC 52 for the clipboard. Thus, tmux copy mode, herdr and Neovim can copy to the macOS clipboard through any terminal that permits it. This also works over SSH.
-- **Icons.** The icons in Neovim need the Nerd Font symbols. Ghostty includes these symbols. The iTerm2 profile sets them as the font for non-ASCII characters.
+- **Icons.** OpenMono Nerd includes the Nerd Font symbols used by Neovim. Ghostty also falls back to Symbols Nerd Font Mono for missing glyphs. The iTerm2 profile uses OpenMono Nerd for both ASCII and non-ASCII text; unlike Ghostty, it has no ordered fallback list.
 
 The two terminals are different in these ways:
 
@@ -244,7 +247,7 @@ The two terminals are different in these ways:
 | Select text in the terminal while tmux or herdr is open | Hold `Shift` while you drag. | Hold `Option` while you drag. |
 | Copy a herdr selection | `Cmd+C` or `Ctrl+C` | `Ctrl+C` |
 
-The colors in both terminals come from [iTerm2-Color-Schemes](https://iterm2colorschemes.com/). Ghostty includes these color schemes as its themes. Select the theme only on the `theme =` line in the Ghostty configuration. After you change this line or update Ghostty, run `python3 iterm2/generate.py`. This script makes the iTerm2 profile again with the same palettes. The profile also uses the same font and line height as Ghostty.
+The colors in both terminals come from [iTerm2-Color-Schemes](https://iterm2colorschemes.com/). Ghostty includes these color schemes as its themes. Select the theme only on the `theme =` line in the Ghostty configuration. After you change this line or update Ghostty, run `python3 iterm2/generate.py`. This script makes the iTerm2 profile again with the same palettes. The profile also uses the same font and line height as Ghostty. Ghostty's glyph fallback order is Fira Code, Symbols Nerd Font Mono, then the macOS monospace fonts.
 
 The terminals start your login shell, so they all use the same Bash once you have [made Bash your login shell](#bash-as-your-login-shell). Ghosthub reads the Ghostty config through `config/ghosthub/ghostty.conf`.
 
@@ -258,7 +261,7 @@ Neovim gets its colors from tokyonight.nvim. Some ANSI colors in tokyonight.nvim
 To add a different terminal, configure it with these settings:
 
 - The Tokyo Night Storm and Day themes.
-- The Fira Code font, with the Nerd Font symbols.
+- The OpenMono Nerd font, with Fira Code, Symbols Nerd Font Mono, and the macOS monospace fonts as glyph fallbacks.
 - The left Option key as Alt.
 - Access to the clipboard through OSC 52.
 

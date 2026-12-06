@@ -36,9 +36,9 @@ PROFILE = {
     # Use the login shell. Stated explicitly: iTerm2 keeps keys from an earlier
     # version of a dynamic profile, so an old custom command would linger.
     "Custom Command": "No",
-    "Normal Font": "FiraCode-Regular 12",
+    "Normal Font": "OpenMonoNerd-Regular 12",
     "Use Non-ASCII Font": True,
-    "Non Ascii Font": "SymbolsNFM 12",  # Nerd Font icons (font-symbols-only-nerd-font)
+    "Non Ascii Font": "OpenMonoNerd-Regular 12",
     "Vertical Spacing": 1.25,  # line height, like Ghostty's adjust-cell-height = 25%
     "Option Key Sends": 2,  # left Option: Esc+ (Alt/Meta)
     "Right Option Key Sends": 0,  # right Option: normal (special characters)
