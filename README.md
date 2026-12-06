@@ -233,7 +233,7 @@ You can use any combination of these tools: Ghostty or iTerm2, herdr or tmux, an
 - **Keys.** All the shortcuts use standard terminal keys: the prefix, `Ctrl` and `Space`. No shortcut uses `Cmd`. In both terminals, the left Option key is Alt (Meta), so the Alt shortcuts in the shell and in Neovim are the same. The right Option key types special characters.
 - **Colors.** All the tools use true color. Each terminal sets its own `TERM` value: `xterm-ghostty`, `xterm-256color` or `tmux-256color`. Only the Ghosthub file sets `TERM`, to its own default, `xterm-256color`.
 - **Light and dark mode.** The terminal changes its palette when macOS changes its appearance. tmux and Neovim get the background color from the terminal. herdr gets the setting from macOS directly.
-- **Clipboard.** The tools use OSC 52 for the clipboard. Thus, tmux copy mode, herdr and Neovim can copy to the macOS clipboard through any terminal that permits it. This also works over SSH.
+- **Clipboard.** The tools use OSC 52 for the clipboard. Thus, tmux copy mode, herdr and Neovim can copy to the macOS clipboard through any terminal that permits it. This also works over SSH. Selecting text does not copy it: in Ghostty and Ghosthub, press `Cmd+C`.
 - **Icons.** OpenMono Nerd includes the Nerd Font symbols used by Neovim. Ghostty also falls back to Symbols Nerd Font Mono for missing glyphs. The iTerm2 profile uses OpenMono Nerd for both ASCII and non-ASCII text; unlike Ghostty, it has no ordered fallback list.
 
 The two terminals are different in these ways:
@@ -478,7 +478,14 @@ To set up the file:
 
 #### Ghostty terminfo on remote hosts
 
-Ghostty sets `TERM=xterm-ghostty`. A server can show an error for this terminal type if it does not know it. To fix this, copy the terminfo entry to the server one time:
+Ghostty sets `TERM=xterm-ghostty`, a terminal type that only Ghostty's own terminfo describes. Programs find it through the `TERMINFO` variable. The Ghostty configuration turns on these shell integration features:
+
+- `ssh-terminfo` and `ssh-env`: when you connect with `ssh`, Ghostty installs its terminfo entry on the server. If that fails, Ghostty uses `TERM=xterm-256color` for that connection.
+- `sudo`: `sudo` keeps `TERMINFO`, so `sudo vim` and `sudo htop` work.
+
+Setuid programs ignore `TERMINFO`, so macOS's `/usr/bin/top` shows `Error opening terminal: xterm-ghostty.` Use `htop` or `btop`. Ghosthub sets `TERM=xterm-256color` and does not have these problems.
+
+If you connect without the shell integration, for example from a script, copy the terminfo entry to the server one time:
 
 ```bash
 infocmp -x xterm-ghostty | ssh <host> -- tic -x -

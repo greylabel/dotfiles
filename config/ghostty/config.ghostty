@@ -26,6 +26,19 @@ cursor-style-blink = false
 
 mouse-hide-while-typing = true
 
+# A selection is copied only with Cmd+C. Also overrides Ghosthub's managed
+# copy-on-select = clipboard, as this file is read last there.
+copy-on-select = false
+
+# TERM is xterm-ghostty, which only Ghostty's own terminfo describes:
+# * sudo: keep TERMINFO through sudo, so `sudo vim` and `sudo htop` work.
+#   Setuid programs such as /usr/bin/top ignore TERMINFO; use htop or btop.
+# * ssh-env, ssh-terminfo: install the terminfo on SSH hosts, falling back
+#   to TERM=xterm-256color where that fails.
+# * no-cursor: keep the block cursor at the prompt (the default makes it a
+#   bar). This line replaces Ghosthub's whole list, which also has no-cursor.
+shell-integration-features = no-cursor,sudo,ssh-env,ssh-terminfo
+
 # Left Option acts as Alt/Meta (shell and Neovim shortcuts such as Alt+b/f,
 # same as the iTerm2 profile); right Option still types special characters.
 macos-option-as-alt = left
