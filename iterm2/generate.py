@@ -39,6 +39,8 @@ PROFILE = {
     "Normal Font": "OpenMonoNerd-Regular 12",
     "Use Non-ASCII Font": True,
     "Non Ascii Font": "OpenMonoNerd-Regular 12",
+    "ASCII Ligatures": False,  # like Ghostty's font-feature = -calt/-liga
+    "Non-ASCII Ligatures": False,
     "Vertical Spacing": 1.25,  # line height, like Ghostty's adjust-cell-height = 25%
     "Option Key Sends": 2,  # left Option: Esc+ (Alt/Meta)
     "Right Option Key Sends": 0,  # right Option: normal (special characters)
