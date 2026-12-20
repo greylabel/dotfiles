@@ -121,6 +121,25 @@ if [ -n "$DOTFILES_HUMAN_SHELL" ]; then
   unset option
 fi
 
+# Rex pane keys at the prompt, for Rex sessions opened in Ghosthub, which
+# sends every key to the shell. Rex.app handles the same keys itself
+# (config/rex/init.lua), so there the shell never gets them. No resize: Rex's
+# CLI has no directional resize.
+# Single quotes: $REX_BLOCK and $PWD expand when the key is pressed
+# shellcheck disable=SC2016
+if [ -n "$DOTFILES_HUMAN_SHELL" ] && [ -n "${REX_BLOCK:-}" ] && command -v rex >/dev/null; then
+  bind -x '"\C-a|": rex split -b "$REX_BLOCK" --split=right -c "$PWD" >/dev/null'
+  bind -x '"\C-a-": rex split -b "$REX_BLOCK" --split=below -c "$PWD" >/dev/null'
+  bind -x '"\C-ah": rex focus -s "$REX_BLOCK" left'
+  bind -x '"\C-aj": rex focus -s "$REX_BLOCK" down'
+  bind -x '"\C-ak": rex focus -s "$REX_BLOCK" up'
+  bind -x '"\C-al": rex focus -s "$REX_BLOCK" right'
+  bind -x '"\C-az": rex zoom "$REX_BLOCK"'
+  bind '"\C-a\C-l": clear-screen'
+  # Ctrl+A twice: what Ctrl+A alone did (tmux: send-prefix)
+  bind '"\C-a\C-a": beginning-of-line'
+fi
+
 # Add tab completion for many Bash commands
 if [ -n "$HOMEBREW_PREFIX" ] && [ -r "$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh" ]; then
   # Ensure existing Homebrew v1 completions continue to work

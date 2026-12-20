@@ -67,6 +67,7 @@ The script links each directory in `config/` into `~/.config/`:
 | `config/ghostty` | [Ghostty](https://ghostty.org/docs/config/reference) terminal | |
 | `config/ghosthub` | [Ghosthub](https://ghosthub.ai/docs/) session browser for tmux and herdr | The script links only `ghostty.conf`, because Ghosthub keeps runtime files in the same directory. The file includes the Ghostty configuration. |
 | `config/herdr` | [herdr](https://herdr.dev/docs/configuration/) agent workspace | The script links only `config.toml`, because herdr keeps runtime files in the same directory. |
+| `config/rex` | [Rex](https://www.superlogical.com/rex/docs/) terminal and multiplexer | `init.lua` has the key bindings. Rex keeps its other settings in the app; `settings.sh` sets them. See [Rex](#rex). |
 | `config/tmux` | tmux | tmux 3.1 and later read `~/.config/tmux/tmux.conf`. The Tokyo Night colors need tmux 3.6 or later; older versions use the default tmux colors. |
 | `config/nvim` | Neovim | Uses lazy.nvim, Mason and nvim-treesitter. |
 | `config/vim` | Vim | Vim 9.1 and later read `~/.config/vim/vimrc`. Older versions get a compatibility link at `~/.vim/vimrc`. |
@@ -104,6 +105,9 @@ brew install --cask ghostty iterm2
 
 # Optional: Ghosthub, one window for local and SSH tmux and herdr sessions
 brew install kenn-io/tap/ghosthub
+
+# Optional: Rex, a terminal with its own multiplexer (macOS 15 or later)
+brew install --cask rex-app
 
 # Fonts
 # Install OpenMono Nerd separately; it is the primary terminal font.
@@ -209,11 +213,11 @@ A project can still set its pnpm version with the `packageManager` field in `pac
 
 ### Theme and shared keys
 
-All the tools use the Tokyo Night theme: Storm in dark mode and Day in light mode. This applies to Ghostty, iTerm2, herdr, tmux and Neovim. The terminal follows the macOS appearance setting. The other tools follow the terminal.
+All the tools use the Tokyo Night theme: Storm in dark mode and Day in light mode. This applies to Ghostty, iTerm2, Rex, herdr, tmux and Neovim. The terminal follows the macOS appearance setting. The other tools follow the terminal.
 
-herdr and tmux use the same keys. Neovim and Vim also use the same keys:
+herdr, tmux and Rex use the same keys. Neovim and Vim also use the same keys:
 
-| Keys | herdr and tmux | Neovim and Vim |
+| Keys | herdr, tmux and Rex | Neovim and Vim |
 | --- | --- | --- |
 | `Ctrl+A` | The prefix key. | |
 | Prefix, then `h`, `j`, `k` or `l` | Move the focus to a different pane. | |
@@ -247,7 +251,7 @@ The two terminals are different in these ways:
 | Select text in the terminal while tmux or herdr is open | Hold `Shift` while you drag. | Hold `Option` while you drag. |
 | Copy a herdr selection | `Cmd+C` or `Ctrl+C` | `Ctrl+C` |
 
-The colors in both terminals come from [iTerm2-Color-Schemes](https://iterm2colorschemes.com/). Ghostty includes these color schemes as its themes. Select the theme only on the `theme =` line in the Ghostty configuration. After you change this line or update Ghostty, run `python3 iterm2/generate.py`. This script makes the iTerm2 profile again with the same palettes. The profile also uses the same font and line height as Ghostty. Ghostty's glyph fallback order is Fira Code, Symbols Nerd Font Mono, then the macOS monospace fonts.
+The colors in both terminals come from [iTerm2-Color-Schemes](https://iterm2colorschemes.com/). Ghostty includes these color schemes as its themes. Select the theme only on the `theme =` line in the Ghostty configuration. After you change this line or update Ghostty, run `python3 iterm2/generate.py`. This script makes the iTerm2 profile again with the same palettes. If you use Rex, also run `~/.config/rex/settings.sh`. The profile also uses the same font and line height as Ghostty. Ghostty's glyph fallback order is Fira Code, Symbols Nerd Font Mono, then the macOS monospace fonts.
 
 The terminals start your login shell, so they all use the same Bash once you have [made Bash your login shell](#bash-as-your-login-shell). Ghosthub reads the Ghostty config through `config/ghosthub/ghostty.conf`.
 
@@ -264,6 +268,61 @@ To add a different terminal, configure it with these settings:
 - The OpenMono Nerd font, with Fira Code, Symbols Nerd Font Mono, and the macOS monospace fonts as glyph fallbacks.
 - The left Option key as Alt.
 - Access to the clipboard through OSC 52.
+
+### Rex
+
+[Rex](https://www.superlogical.com/rex/docs/) is a terminal with its own multiplexer. It uses the Ghostty engine. Its sessions run on a Rex server, so they stay open when you close the app. After a restart, Rex starts agent sessions again. It keeps `CLAUDE_CONFIG_DIR`, so a `claude-ultra` session comes back with the same account.
+
+Rex.app replaces both the terminal and herdr or tmux. Do not run herdr or tmux in Rex: you get two layers of panes. Ghosthub can also open Rex sessions, with fewer of the Rex keys.
+
+- **Keys.** `config/rex/init.lua` sets the same prefix keys as herdr and tmux. Rex.app reads these keys, not the Rex server. Ghosthub sends all the keys to the shell. Thus, in a Rex session in Ghosthub, `.bash_profile` binds some of the same keys in Bash, and each key runs a `rex` command. These keys work only at the Bash prompt, not while a program such as Claude Code or Neovim runs. They split the pane (`|`, `-`), move the focus (`h`, `j`, `k`, `l`), zoom the pane (`z`) and clear the screen (`Ctrl+L`). Resizing (`H`, `J`, `K`, `L`) works only in Rex.app, because the `rex` command cannot resize a pane in a direction. In Bash, press `Ctrl+A` two times to go to the start of the line. Rex's own `Cmd` shortcuts stay as they are. In Rex, the prefix, then `Ctrl+L`, clears the screen but not the scrollback. Rex has no action that clears the scrollback.
+- **Settings.** Rex keeps the theme, the fonts and the terminal settings in the app, not in `init.lua`. `config/rex/settings.sh` sets them from the Ghostty configuration: the Tokyo Night themes, the fonts and fallback fonts, the font size, the line height, the left Option key as Alt, and more. Rex has no settings for the scrollback limit, `font-thicken` or Ghostty's shell integration features.
+
+To apply the settings:
+
+1. In Rex.app, open **Settings → General** and turn on **Remote Control**. While this is on, every program that runs as your user, agents too, can control Rex.app.
+2. Run the script:
+
+   ```bash
+   ~/.config/rex/settings.sh
+   ```
+
+3. Optional: turn off **Remote Control** again.
+
+Run the script again after you change the Ghostty configuration. It imports a theme only if Rex does not have it.
+
+To check `init.lua`, run `rex config check`. To load it again after a change, run `rex config reload` or press the prefix, then `r`.
+
+#### Rex and Claude Code accounts
+
+The `claude-ultra` alias in `.aliases` starts Claude Code with `CLAUDE_CONFIG_DIR=~/.claude-ultra`. That account has its own login, history and settings. Rex installs a skill and a `SessionStart` hook into each Claude Code config directory. The hook tells Claude which Rex pane it is in. Thus, each account gets its own copy from Rex. You do not copy files from one account to the other.
+
+To set up both accounts:
+
+1. Install the skill and the hook for each account:
+
+   ```bash
+   rex skill setup --agent claude
+   CLAUDE_CONFIG_DIR=~/.claude-ultra rex skill setup --agent claude
+   ```
+
+2. Make sure that both report `current`:
+
+   ```bash
+   rex skill status
+   CLAUDE_CONFIG_DIR=~/.claude-ultra rex skill status
+   ```
+
+Run these commands again after you add another config directory. They are safe to run more than one time. Rex updates the skill when you update Rex.
+
+To make sure that both accounts work in Rex:
+
+1. In Rex.app, run `claude` in one pane and `claude-ultra` in a different pane.
+2. In each pane, run `/status` to see the account.
+3. Ask each agent which Rex pane it is in. A correct answer shows that the hook works.
+4. Run `rex server stop`, then `rex server start`. This closes all Rex sessions. Both agent sessions come back, each with its own account.
+
+Session resume does not need the hook. Rex keeps `CLAUDE_CONFIG_DIR` when it starts a session again.
 
 ### tmux plugins (TPM)
 
