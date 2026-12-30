@@ -46,6 +46,9 @@ for part in "${parts[@]}"; do
 done
 set_ interface.appearance.scheme auto
 
+# Tabs down the left side, as in iTerm2
+set_ interface.toolbar.layout left
+
 # Fonts: the first font-family is the font, the rest are fallbacks in order
 fonts=()
 while IFS= read -r font; do fonts+=("$font"); done < <(ghostty font-family)

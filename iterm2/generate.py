@@ -48,6 +48,15 @@ PROFILE = {
     "Scrollback Lines": 100000,
     "Use Separate Colors for Light and Dark Mode": True,
     "Use Bright Bold": True,  # bold text in bright colors, like Ghostty's bold-is-bright
+    # Rich tabs (iTerm2 3.7.10): several lines per tab, for a side tab bar. The
+    # default layout without its Subtitle line, which keeps its space when empty.
+    # The tab bar's position is an app setting, not a profile one: see the README.
+    "Show Rich Tab Content": True,
+    "Tab Content Layout": [
+        {"id": "builtin.title", "size": "regular"},
+        {"id": "builtin.directory", "size": "small"},
+        {"id": "builtin.job", "size": "small"},  # running job and its status
+    ],
 }
 
 # Ghostty theme keys -> iTerm2 colour keys

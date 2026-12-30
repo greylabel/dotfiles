@@ -16,6 +16,21 @@
       "Scrollback Lines": 100000,
       "Use Separate Colors for Light and Dark Mode": true,
       "Use Bright Bold": true,
+      "Show Rich Tab Content": true,
+      "Tab Content Layout": [
+        {
+          "id": "builtin.title",
+          "size": "regular"
+        },
+        {
+          "id": "builtin.directory",
+          "size": "small"
+        },
+        {
+          "id": "builtin.job",
+          "size": "small"
+        }
+      ],
       "Ansi 0 Color (Dark)": {
         "Red Component": 0.11372549019607843,
         "Green Component": 0.12549019607843137,

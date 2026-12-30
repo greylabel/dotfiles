@@ -1,6 +1,6 @@
 # Dotfiles
 
-These dotfiles configure Bash, terminals, editors and Git on macOS. They also work on Linux with small changes. They do not configure zsh. On a fresh macOS install the default shell is zsh, which does not load the Bash settings, so make Bash your login shell: see [Bash as your login shell](#bash-as-your-login-shell).
+These dotfiles configure Bash, terminals, editors and Git on macOS. They also work on Linux with small changes. They do not configure zsh, the default shell on macOS, so [make Bash your login shell](#bash-as-your-login-shell).
 
 They are based on these sources, and others:
 
@@ -17,6 +17,21 @@ The [Mac Development Ansible Playbook](https://github.com/greylabel/mac-dev-play
 
 Use the playbook to set up a new Mac fully. Use the instructions in this file to install only the dotfiles.
 
+## Set up a new Mac by hand
+
+Do these steps in this order:
+
+1. Open Terminal and run `bash`. The commands in this file are for Bash.
+2. Install [Homebrew](#homebrew).
+3. Install the [tools and fonts](#prerequisites).
+4. Make [Bash your login shell](#bash-as-your-login-shell).
+5. Make an [SSH key](#ssh) and add it to GitHub.
+6. Make the [directories for source code](#directories-for-source-code).
+7. [Install the dotfiles](#install-from-this-repository) and open a new terminal window.
+8. Set your [Git identity](#git) and [allowed signers](#allowed-signers).
+9. Install [Node.js](#neovim-tools), then start Neovim.
+10. Set up the apps: [iTerm2](#terminals), [Rex](#rex), [tmux plugins](#tmux-plugins-tpm) and [1Password](#private-files-and-secrets).
+
 ## Install from this repository
 
 The bootstrap script makes symbolic links from your home directory to the files in this repository. Because the files are links, a change in the repository has an immediate effect. When a tool changes one of its files, for example `lazy-lock.json`, the change goes into the repository.
@@ -26,9 +41,10 @@ Run `./bootstrap.sh` from Bash or zsh. Only source the script from Bash; sourcin
 To install the dotfiles:
 
 1. Install the [prerequisites](#prerequisites).
-2. Clone the repository:
+2. Clone the repository. This needs an [SSH key](#ssh) on GitHub:
 
    ```bash
+   cd ~/Projects
    git clone git@github.com:greylabel/dotfiles.git
    ```
 
@@ -76,7 +92,7 @@ The script links each directory in `config/` into `~/.config/`:
 
 To add a tool, add a `config/<tool>/` directory. You do not have to change the bootstrap script.
 
-Some tools do not read `~/.config`. These tools have a directory in the root of the repository, and the script links their files where the tool looks for them. For example, on macOS with iTerm2 installed, the script installs `iterm2/dotfiles.json` as an iTerm2 Dynamic Profile. It is a copy with your home directory filled in, so run the script again after you change the file.
+Some tools do not read `~/.config`. They have a directory in the root of the repository, and the script links their files where the tool looks for them. For example, it links `iterm2/dotfiles.json` as an iTerm2 Dynamic Profile if iTerm2 is installed.
 
 ### Prerequisites
 
@@ -109,17 +125,23 @@ brew install kenn-io/tap/ghosthub
 # Optional: Rex, a terminal with its own multiplexer (macOS 15 or later)
 brew install --cask rex-app
 
-# Fonts
-# Install OpenMono Nerd separately; it is the primary terminal font.
-# Fira Code is the first fallback; Symbols Nerd Font Mono preserves Nerd icons
-# if OpenMono Nerd is unavailable.
+# Fallback fonts
 brew install --cask font-fira-code font-symbols-only-nerd-font
+```
+
+Install [OpenMono](https://openmono.com), the main font for the terminals and VS Code:
+
+<!-- Replace with `brew install --cask` when this is merged: https://github.com/anomalyco/openmono/pull/23 -->
+
+```bash
+curl -fL -o /tmp/OpenMonoAll.zip https://github.com/anomalyco/openmono/releases/latest/download/OpenMonoAll.zip
+unzip -joq /tmp/OpenMonoAll.zip '*OpenMono-*.ttf' '*OpenMonoNerd-*.ttf' -d ~/Library/Fonts
 ```
 
 Also do these steps:
 
 - **Install Node.js with nvm.** Neovim uses Node.js for language servers and formatters. See [Neovim tools](#neovim-tools).
-- **Make Bash your login shell.** See [Bash as your login shell](#bash-as-your-login-shell). Bash 4 or later enables all shell conveniences; macOS's Bash 3.2 works without `autocd` and `globstar`. Other shells, including the default zsh on macOS, do not load these settings.
+- **Make Bash your login shell.** See [Bash as your login shell](#bash-as-your-login-shell).
 
 These tools are optional. Some aliases and functions need them:
 
@@ -247,13 +269,14 @@ The two terminals are different in these ways:
 | Configuration | `config/ghostty` | `iterm2/dotfiles.json`, which adds the profile "Dotfiles". Make it the default profile in **Settings → Profiles**. |
 | Source of the palette | The themes that the `theme =` line names. Ghostty includes these themes. | `iterm2/generate.py` makes the palette from the same Ghostty themes. |
 | Light and dark palette | `theme = dark:…,light:…` | The profile has separate colors for light mode and dark mode. |
+| Tabs on the left | Not available. | Set **Settings → Appearance → General → Tab Bar Location** to **Left**. The profile makes each tab show its title, directory and running job (iTerm2 3.7.10 or later). |
 | Clipboard (OSC 52) | Permitted by default. | Enable **Settings → General → Selection → Applications in terminal may access clipboard**. |
 | Select text in the terminal while tmux or herdr is open | Hold `Shift` while you drag. | Hold `Option` while you drag. |
 | Copy a herdr selection | `Cmd+C` or `Ctrl+C` | `Ctrl+C` |
 
-The colors in both terminals come from [iTerm2-Color-Schemes](https://iterm2colorschemes.com/). Ghostty includes these color schemes as its themes. Select the theme only on the `theme =` line in the Ghostty configuration. After you change this line or update Ghostty, run `python3 iterm2/generate.py`. This script makes the iTerm2 profile again with the same palettes. If you use Rex, also run `~/.config/rex/settings.sh`. The profile also uses the same font and line height as Ghostty. Ghostty's glyph fallback order is Fira Code, Symbols Nerd Font Mono, then the macOS monospace fonts.
+The colors in both terminals come from [iTerm2-Color-Schemes](https://iterm2colorschemes.com/). Ghostty includes these color schemes as its themes. Select the theme only on the `theme =` line in the Ghostty configuration. After you change this line or update Ghostty, run `python3 iterm2/generate.py`. This script makes the iTerm2 profile again with the same palettes. If you use Rex, also run `~/.config/rex/settings.sh`.
 
-The terminals start your login shell, so they all use the same Bash once you have [made Bash your login shell](#bash-as-your-login-shell). Ghosthub reads the Ghostty config through `config/ghosthub/ghostty.conf`.
+The terminals start your login shell, so they all use the same Bash.
 
 Ghosthub uses the Ghostty engine, and `config/ghosthub/ghostty.conf` includes the Ghostty configuration, so the theme, font and keys are the same. Ghosthub attaches to tmux and herdr sessions as an ordinary client, so their keys and settings stay the same too. Two differences:
 
@@ -275,27 +298,28 @@ To add a different terminal, configure it with these settings:
 
 Rex.app replaces both the terminal and herdr or tmux. Do not run herdr or tmux in Rex: you get two layers of panes. Ghosthub can also open Rex sessions, with fewer of the Rex keys.
 
-- **Keys.** `config/rex/init.lua` sets the same prefix keys as herdr and tmux. Rex.app reads these keys, not the Rex server. Ghosthub sends all the keys to the shell. Thus, in a Rex session in Ghosthub, `.bash_profile` binds some of the same keys in Bash, and each key runs a `rex` command. These keys work only at the Bash prompt, not while a program such as Claude Code or Neovim runs. They split the pane (`|`, `-`), move the focus (`h`, `j`, `k`, `l`), zoom the pane (`z`) and clear the screen (`Ctrl+L`). Resizing (`H`, `J`, `K`, `L`) works only in Rex.app, because the `rex` command cannot resize a pane in a direction. In Bash, press `Ctrl+A` two times to go to the start of the line. Rex's own `Cmd` shortcuts stay as they are. In Rex, the prefix, then `Ctrl+L`, clears the screen but not the scrollback. Rex has no action that clears the scrollback.
-- **Settings.** Rex keeps the theme, the fonts and the terminal settings in the app, not in `init.lua`. `config/rex/settings.sh` sets them from the Ghostty configuration: the Tokyo Night themes, the fonts and fallback fonts, the font size, the line height, the left Option key as Alt, and more. Rex has no settings for the scrollback limit, `font-thicken` or Ghostty's shell integration features.
+- **Keys.** `config/rex/init.lua` sets the same prefix keys as herdr and tmux. Rex's own `Cmd` shortcuts stay as they are. The prefix, then `Ctrl+L`, clears the screen but not the scrollback.
+- **Keys in Ghosthub.** Ghosthub does not use `init.lua`, so `.bash_profile` binds the split, focus, zoom and clear keys in Bash. They work only at the Bash prompt. Press `Ctrl+A` two times to go to the start of the line.
+- **Settings.** Rex keeps its other settings in the app. `config/rex/settings.sh` sets the theme, fonts, cursor, Option key and other settings to match Ghostty, and puts the tabs on the left.
 
 To apply the settings:
 
-1. In Rex.app, open **Settings → General** and turn on **Remote Control**. While this is on, every program that runs as your user, agents too, can control Rex.app.
+1. In Rex.app, turn on **Settings → General → Remote Control**. While it is on, any program that runs as your user can control Rex.app.
 2. Run the script:
 
    ```bash
    ~/.config/rex/settings.sh
    ```
 
-3. Optional: turn off **Remote Control** again.
+3. Turn off **Remote Control**.
 
-Run the script again after you change the Ghostty configuration. It imports a theme only if Rex does not have it.
+Run the script again after you change the Ghostty configuration.
 
 To check `init.lua`, run `rex config check`. To load it again after a change, run `rex config reload` or press the prefix, then `r`.
 
 #### Rex and Claude Code accounts
 
-The `claude-ultra` alias in `.aliases` starts Claude Code with `CLAUDE_CONFIG_DIR=~/.claude-ultra`. That account has its own login, history and settings. Rex installs a skill and a `SessionStart` hook into each Claude Code config directory. The hook tells Claude which Rex pane it is in. Thus, each account gets its own copy from Rex. You do not copy files from one account to the other.
+The `claude-ultra` alias starts Claude Code with `CLAUDE_CONFIG_DIR=~/.claude-ultra`, which has its own login, history and settings. Rex installs a skill and a `SessionStart` hook, which tells Claude which Rex pane it is in, into each config directory.
 
 To set up both accounts:
 
@@ -313,7 +337,7 @@ To set up both accounts:
    CLAUDE_CONFIG_DIR=~/.claude-ultra rex skill status
    ```
 
-Run these commands again after you add another config directory. They are safe to run more than one time. Rex updates the skill when you update Rex.
+Run these commands again after you add another config directory.
 
 To make sure that both accounts work in Rex:
 
@@ -321,8 +345,6 @@ To make sure that both accounts work in Rex:
 2. In each pane, run `/status` to see the account.
 3. Ask each agent which Rex pane it is in. A correct answer shows that the hook works.
 4. Run `rex server stop`, then `rex server start`. This closes all Rex sessions. Both agent sessions come back, each with its own account.
-
-Session resume does not need the hook. Rex keeps `CLAUDE_CONFIG_DIR` when it starts a session again.
 
 ### tmux plugins (TPM)
 
@@ -435,19 +457,16 @@ After you update StyLua, shfmt or Ruff in Mason, do these steps:
 
 ### Git
 
-Make a `~/.gitconfig.local` file for your name, your email address and your signing key. `~/.config/git/config` includes this file. Do not put tokens in this file. The GitHub CLI gets its credentials from 1Password.
+Put your name, email address and signing key in `~/.gitconfig.local`. `~/.config/git/config` includes this file. Do not put tokens in it. The GitHub CLI gets its credentials from 1Password.
 
-```ini
-[user]
-
-  name = <Your Name>
-  email = <you@example.com>
-  signingkey = ~/.ssh/id_ed25519.pub
-
-[github]
-
-  user = ghusername
+```bash
+git config --file ~/.gitconfig.local user.name "Your Name"
+git config --file ~/.gitconfig.local user.email "you@example.com"
+git config --file ~/.gitconfig.local user.signingkey "~/.ssh/id_ed25519.pub"
+git config --file ~/.gitconfig.local github.user "ghusername"
 ```
+
+Git signs each commit, so commits fail until the signing key exists.
 
 ### SSH
 
@@ -458,7 +477,7 @@ Make a `~/.gitconfig.local` file for your name, your email address and your sign
 1. Make the directory for SSH keys and SSH configuration. Only your user can use this directory:
 
    ```bash
-   mkdir ~/.ssh && chmod 0700 ~/.ssh
+   mkdir -p ~/.ssh && chmod 0700 ~/.ssh
    ```
 
 2. Make a new SSH key:
@@ -475,22 +494,19 @@ Make a `~/.gitconfig.local` file for your name, your email address and your sign
 
 #### Configure SSH
 
-1. Make the `~/.ssh/config` file. Only your user can read and write it:
+Add these settings to `~/.ssh/config`. `UseKeychain` is only for macOS; the `IgnoreUnknown` line makes Linux ignore it.
 
-   ```bash
-   touch ~/.ssh/config && chmod 600 ~/.ssh/config
-   ```
+```bash
+cat >> ~/.ssh/config <<'EOF'
+IgnoreUnknown AddKeysToAgent,UseKeychain
 
-2. Add these lines to `~/.ssh/config`. `AddKeysToAgent` is supported on macOS and Linux. `UseKeychain` is macOS-specific; keep the `IgnoreUnknown` line so Linux OpenSSH ignores it.
-
-   ```text
-   IgnoreUnknown AddKeysToAgent,UseKeychain
-
-   Host *
-     AddKeysToAgent yes
-     UseKeychain yes
-     IdentityFile ~/.ssh/id_ed25519
-   ```
+Host *
+  AddKeysToAgent yes
+  UseKeychain yes
+  IdentityFile ~/.ssh/id_ed25519
+EOF
+chmod 600 ~/.ssh/config
+```
 
 #### Add your SSH key to the ssh-agent
 
@@ -512,6 +528,21 @@ Make a `~/.gitconfig.local` file for your name, your email address and your sign
    ssh-add ~/.ssh/id_ed25519
    ```
 
+#### Add your SSH key to GitHub
+
+1. Copy the public key:
+
+   ```bash
+   pbcopy < ~/.ssh/id_ed25519.pub
+   ```
+
+2. In [GitHub's SSH key settings](https://github.com/settings/keys), add it two times: as an **Authentication Key** and as a **Signing Key**.
+3. Test the connection. GitHub replies with your username:
+
+   ```bash
+   ssh -T git@github.com
+   ```
+
 #### Allowed signers
 
 Git uses the allowed signers file to verify SSH signatures on commits. `config/git/config` sets the location of this file to `~/.ssh/allowed_signers`. For more information, see:
@@ -519,21 +550,13 @@ Git uses the allowed signers file to verify SSH signatures on commits. `config/g
 - [ssh-keygen: ALLOWED SIGNERS](https://man7.org/linux/man-pages/man1/ssh-keygen.1.html#ALLOWED_SIGNERS)
 - [GitLab: Sign commits with SSH keys](https://docs.gitlab.com/ee/user/project/repository/ssh_signed_commits/)
 
-To set up the file:
+After you set your [Git identity](#git), add your key to the file:
 
-1. Make the file and set its permissions:
+```bash
+echo "$(git config user.email) namespaces=\"git\" $(cat ~/.ssh/id_ed25519.pub)" >> ~/.ssh/allowed_signers
+```
 
-   ```bash
-   touch ~/.ssh/allowed_signers && chmod 644 ~/.ssh/allowed_signers
-   ```
-
-2. Add a line with your email address and your public key:
-
-   ```text
-   <you@example.com> namespaces="git" <public key>
-   ```
-
-3. Add the public key to GitHub and to other services. On GitHub, add it as an authentication key and as a signing key.
+To check it, make a commit, then run `git log --show-signature -1`. It shows `Good "git" signature`.
 
 #### Ghostty terminfo on remote hosts
 
@@ -571,11 +594,11 @@ ssh-keygen -lf ~/.ssh/id_ed25519.pub
 Make the `Projects` and `Sites` directories in your home directory. `Projects` is for source code. `Sites` is for websites. Only your user can use these directories.
 
 ```bash
-mkdir ~/Projects && chmod u+rwx,go-rwx ~/Projects
+mkdir -p ~/Projects && chmod u+rwx,go-rwx ~/Projects
 ```
 
 ```bash
-mkdir ~/Sites && chmod u+rwx,go-rwx ~/Sites
+mkdir -p ~/Sites && chmod u+rwx,go-rwx ~/Sites
 ```
 
 ### ACLs for Projects and Sites (macOS only)
@@ -596,6 +619,12 @@ To install Homebrew, use the official command:
 
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+The dotfiles add Homebrew to your `PATH`. Until you install them, run this command in each new terminal window on a Mac with Apple silicon:
+
+```bash
+eval "$(/opt/homebrew/bin/brew shellenv)"
 ```
 
 > **NOTE:** If a Homebrew command fails, you possibly must accept the Xcode license, or correct a different problem. To find the problem, run `brew doctor`.
@@ -630,4 +659,8 @@ chsh -s /bin/bash
    chsh -s "${BREW_PREFIX}/bin/bash"
    ```
 
-4. Open a new terminal window.
+4. Open a new terminal window and check the version:
+
+   ```bash
+   echo "$BASH_VERSION"
+   ```
