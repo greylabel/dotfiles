@@ -106,7 +106,10 @@
   autocrlf = input
 
   # Use Delta for pager when installed (fall back to less elsewhere).
-  pager = "if command -v delta >/dev/null 2>&1; then delta; else less -FRX; fi"
+  # On macOS, take light or dark from the system appearance, which the terminals
+  # follow. Otherwise delta asks the terminal for its colors, and a slow reply
+  # (a Rex session in Ghosthub) arrives after delta exits, as text at the prompt.
+  pager = "if ! command -v delta >/dev/null 2>&1; then less -FRX; elif [ $(uname) != Darwin ]; then delta; elif defaults read -g AppleInterfaceStyle >/dev/null 2>&1 </dev/null; then delta --dark; else delta --light; fi"
 
 [color "branch"]
 
